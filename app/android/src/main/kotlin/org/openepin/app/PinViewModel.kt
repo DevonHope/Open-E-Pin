@@ -219,6 +219,7 @@ class PinViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: PinException) {
                 val msg = when (e.status) {
                     Status.LOW_BATTERY -> "The pin's battery is too low to refresh. Charge it and retry."
+                    Status.TOO_COLD -> "It's too cold for the display to refresh. Warm the pin up and retry."
                     Status.BUSY -> "The pin is still drawing. Retry in a moment."
                     else -> e.message ?: "Upload failed"
                 }

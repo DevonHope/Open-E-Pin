@@ -81,7 +81,15 @@ or `west rtt`. On the DK, logs go to the USB serial port.
   then sleeps.
 - **Refresh:** after COMMIT the CRC is checked and the frame is drawn from RAM. The panel
   supply is switched off between refreshes. A refresh is refused below 3.4 V unless USB
-  power is present.
+  power is present, and below 0 °C (the panel's lower limit, read from the nRF52840's die
+  sensor because the panel's own sensor needs a bidirectional SDA line).
+- **Low-battery cut-off:** below 3.2 V with no USB power the pin goes straight back to
+  System OFF without advertising, checked at boot and every minute while awake, so the
+  cell's protection circuit is rarely reached. Plug in USB to charge.
+- **Charging:** the BQ25101 has no power path, so the pin's own load shares the charge
+  current. It is awake only for the advertising and idle windows above, so the load
+  averages microamps and charge termination (3 mA) and the charger's 10 h timer are
+  not disturbed.
 
 Timeouts and thresholds are Kconfig options in [`Kconfig`](Kconfig).
 

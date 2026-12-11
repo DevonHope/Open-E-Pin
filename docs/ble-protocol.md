@@ -127,6 +127,7 @@ at most one NAK until a packet at the expected offset arrives.
 | `7` | LOW_BATTERY | Battery below `CONFIG_EPIN_MIN_REFRESH_MV`; refresh refused |
 | `8` | PANEL_ERROR | Panel did not finish (BUSY timeout) |
 | `9` | UNKNOWN_OPCODE | |
+| `10` | TOO_COLD | Below `CONFIG_EPIN_MIN_REFRESH_TEMP_C` (0 °C, the panel's lower limit); refresh refused |
 
 ## Data characteristic
 

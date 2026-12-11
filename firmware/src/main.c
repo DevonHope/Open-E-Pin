@@ -17,6 +17,7 @@
 #include "epd.h"
 #include "power.h"
 #include "proto.h"
+#include "temp.h"
 
 LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 
@@ -156,11 +157,28 @@ static void refresh_fn(struct k_work *work)
 
 static K_WORK_DEFINE(refresh_work, refresh_fn);
 
+static bool too_cold(void)
+{
+	int c;
+
+	if (temp_read_c(&c)) {
+		return false; /* no reading: don't block the user */
+	}
+	if (c < CONFIG_EPIN_MIN_REFRESH_TEMP_C) {
+		LOG_WRN("too cold to refresh (%d C)", c);
+		return true;
+	}
+	return false;
+}
+
 static int can_refresh(void)
 {
 	(void)battery_measure();
 	if (battery_get().mv < CONFIG_EPIN_MIN_REFRESH_MV && !battery_get().usb) {
 		return EPIN_ST_LOW_BATTERY;
+	}
+	if (too_cold()) {
+		return EPIN_ST_TOO_COLD;
 	}
 	return EPIN_ST_OK;
 }
@@ -196,6 +214,35 @@ static const struct ble_image_cb image_cb = {
 	.sleep_requested = sleep_requested,
 };
 
+/* ---- low-battery cut-off --------------------------------------------- */
+
+static bool battery_ok;
+
+/* With a nearly empty cell and no USB, go back to System OFF at once. Only
+ * trusted after a successful measurement, so a broken ADC can't brick it. */
+static void check_cutoff(void)
+{
+	struct battery_status b;
+
+	if (!battery_ok || ble_image_busy()) {
+		return;
+	}
+	b = battery_get();
+	if (b.usb || b.mv >= CONFIG_EPIN_CUTOFF_MV) {
+		return;
+	}
+	LOG_WRN("battery %u mV below cut-off, shutting down", b.mv);
+	if (current_conn) {
+		(void)bt_conn_disconnect(current_conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
+	}
+	if (advertising) {
+		(void)bt_le_adv_stop();
+		advertising = false;
+	}
+	ble_image_reset();
+	power_sleep();
+}
+
 /* ---- button and housekeeping ------------------------------------------ */
 
 static void on_button(void)
@@ -213,7 +260,8 @@ static K_WORK_DELAYABLE_DEFINE(housekeeping_work, housekeeping_fn);
 static void housekeeping_fn(struct k_work *work)
 {
 	ARG_UNUSED(work);
-	(void)battery_measure();
+	battery_ok = battery_measure() == 0;
+	check_cutoff();
 
 	if (current_conn && !ble_image_busy() &&
 	    k_uptime_get() - ble_image_last_activity() > CONN_IDLE_TIMEOUT_MS) {
@@ -251,6 +299,13 @@ int main(void)
 	err = battery_init();
 	if (err) {
 		LOG_ERR("battery init failed (%d)", err);
+	}
+	battery_ok = err == 0;
+	check_cutoff();
+
+	err = temp_init();
+	if (err) {
+		LOG_WRN("die temperature sensor unavailable (%d)", err);
 	}
 
 	ble_image_init(&image_cb);

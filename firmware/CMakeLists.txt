@@ -16,4 +16,5 @@ target_sources(app PRIVATE
 	src/epd.c
 	src/battery.c
 	src/power.c
+	src/temp.c
 )

@@ -45,6 +45,7 @@ enum epin_status {
 	EPIN_ST_LOW_BATTERY = 7,
 	EPIN_ST_PANEL_ERROR = 8,
 	EPIN_ST_UNKNOWN_OPCODE = 9,
+	EPIN_ST_TOO_COLD = 10,
 };
 
 /* Bytes between PROGRESS events */
