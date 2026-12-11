@@ -7,17 +7,13 @@ small printed **button** plunger and a printed **pin retainer** that holds the t
 The screws go in from the **back** and form their own thread in the bezel's screw bosses, so
 the front face is clean: just the bezel ring and the display.
 
-> The renders below show case v0.1 (before the audit fixes): the screws are now at X = ±16.8,
-> Y = -18.6 with no inserts, and the back has an LED window and an SWD slot. Re-render them from
-> `out/assembly.step` when convenient.
-
 ![Exploded view](../docs/case-exploded.png)
 
 ![USB-C side](../docs/case-usb.png)
 
 ![Back: the two pin-back posts come out through small holes, screw heads flush at the bottom](../docs/case-back.png)
 
-![Section through a screw (v0.1 render): screw from the back into the bezel boss, board between bezel and ledge](../docs/case-sections.png)
+![Section through a screw: screw from the back into the bezel boss, board between bezel and ledge](../docs/case-sections.png)
 
 ![Section through both posts (Y = +16): post heads in their recesses inside the back cover, the retainer bar over them, its stand-offs up to the board](../docs/case-post-section.png)
 

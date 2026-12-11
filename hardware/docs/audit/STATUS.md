@@ -90,7 +90,7 @@ hardware or with a document the project does not have yet; those are listed at t
 | K-13 | Metal near the antenna | Check: range test |
 | K-14 | No IP rating | Doc: not water or dust resistant |
 | K-15 | Post length vs clutch | Doc: closed-end clutch at least 11 mm deep, or 3/8 in posts |
-| K-16 | Doc corrections | Doc: case README updated (thickness 10.9 mm, fasteners, fits). The case renders still show v0.1 |
+| K-16 | Doc corrections | Doc: case README updated (thickness 10.9 mm, fasteners, fits). The case renders now show v0.2 |
 
 ## Still to check on real hardware or documents
 
