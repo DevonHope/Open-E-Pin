@@ -8,7 +8,9 @@ Written for the board in `../kicad/open-e-pin.kicad_pcb`. The files here are gen
 | `open-e-pin-gerbers.zip` | Everything in `gerber/` in one file for upload |
 | `gerber/` | Gerber X2 for all copper, mask, paste, silkscreen and outline layers; Excellon drill files (plated and non-plated separate) with drill maps |
 | `assembly/open-e-pin-pos.csv` | Pick-and-place, back side (every part is on the back) |
-| `assembly/open-e-pin-bom.csv` | Bill of materials with manufacturer part numbers |
+| `assembly/open-e-pin-bom.csv` | Bill of materials with manufacturer part numbers (use this one at PCBWay and other assemblers) |
+| `jlcpcb/open-e-pin-bom-jlcpcb.csv` | BOM in JLCPCB's template (Comment, Designator, Footprint, LCSC Part #), written by `../scripts/gen_jlcpcb.py` |
+| `jlcpcb/open-e-pin-cpl-jlcpcb.csv` | Pick-and-place in JLCPCB's template (Designator, Mid X, Mid Y, Layer, Rotation); all parts on the bottom |
 
 ## Board
 
@@ -30,7 +32,7 @@ Written for the board in `../kicad/open-e-pin.kicad_pcb`. The files here are gen
 
 - **One side only:** all parts are on the back (B.Cu); one reflow pass.
 - **Fiducials:** FID1 to FID3, 1 mm copper, 2 mm mask opening, on the back.
-- **Panel:** the board is round, so assemble it in a panel with 5 mm rails on two sides, tooling
+- **Panel:** the board is round, so assemble it in a panel with rails on two sides (9 mm at JLCPCB, see below), tooling
   holes in the rails and tab-routed breakaways. Keep tabs away from J1 (USB-C), SW1 (side button),
   the module antenna end (U1, left edge seen from the back) and the display flat.
 - **Fine pitch:** U2 (BQ25101YFPR) and U4 (TPS22916CYFPR) are 0.4 mm-pitch WCSP with NSMD lands
@@ -44,6 +46,82 @@ Written for the board in `../kicad/open-e-pin.kicad_pcb`. The files here are gen
 - **Moisture sensitivity:** bake per J-STD-033 if the module or WCSP reels have been open longer
   than their MSL floor life.
 - **Acceptance:** IPC-A-610 Class 2.
+
+## Ordering at JLCPCB
+
+Upload `open-e-pin-gerbers.zip`. Settings that differ from the defaults:
+
+| Setting | Choose | Why |
+|---|---|---|
+| Base material | FR-4 | |
+| Layers | 4 | |
+| Dimensions | detected, 56.1 x 52.6 mm per board | |
+| Product type | Industrial/consumer electronics | |
+| PCB qty | 5 | minimum; each "piece" is one panel if you panelize (below) |
+| Delivery format | Panel by JLCPCB, 2 columns x 1 row, edge rails top and bottom, stamp holes (not V-cut: the board is round) | Standard PCBA needs edge rails and a panel of at least 70 x 70 mm; the board alone is smaller. 2 x 1 with 9 mm rails is about 114 x 71 mm. In the remark ask for tabs between J1 (USB-C), SW1 (button), the module's antenna end and the display flat |
+| PCB thickness | 0.8 mm | the USB-C stakes (USB4105-GF-A-**060**) and the case are sized for it |
+| Layer stackup | the default 0.8 mm 4-layer stackup offered | no controlled-impedance nets: USB is full speed and the module has its own antenna |
+| Impedance control | No | |
+| Via covering | Tented | vias are 0.25 mm drill, 0.5 mm pad: no small-via surcharge (that starts below 0.45 mm pad) |
+| Via-in-pad (POFV) | No | the board has no via in any pad; the WCSP lands are plain NSMD pads |
+| Min via hole / diameter | 0.25 mm / 0.5 mm (choose this bracket if the quote asks) | JLCPCB charges extra for 0.2-0.25 mm holes only when the via pad is under 0.45 mm |
+| Solder mask colour | Green (or red, yellow, blue, purple) | 0.10 mm mask dams between the 0.4 mm-pitch WCSP lands; black and white need 0.13 mm |
+| Silkscreen | White | |
+| Surface finish | ENIG, 1 U" | flat lands for the 0.4 mm WCSP and the 0.5 mm FPC connector |
+| Outer copper | 1 oz | |
+| Inner copper | 0.5 oz | |
+| Remove order number | No, or "Specify a location" | the board is hidden inside the case, so the order number does no harm |
+| Electrical test | Flying probe, fully tested | |
+| Gold fingers, castellated holes, edge plating | No | |
+
+### PCB assembly (JLCPCB)
+
+| Setting | Choose |
+|---|---|
+| PCBA type | **Standard** (Economic only goes to 0.5 mm BGA pitch; U2 and U4 are 0.4 mm WCSP) |
+| Assembly side | **Bottom side** |
+| PCBA qty | 2 panels (4 boards) for a first build |
+| Tooling holes | Added by JLCPCB |
+| Confirm parts placement | Yes (check every part in the preview before paying) |
+| Stencil | let JLCPCB choose, but add in the remark: "0.4 mm pitch WCSP U2/U4: 0.08 mm stencil or step-down to 0.08 mm at U2/U4; 0.25 mm round apertures" |
+| Bake components | Yes if U1 is consigned or the module tray has been opened |
+
+Upload `jlcpcb/open-e-pin-bom-jlcpcb.csv` and `jlcpcb/open-e-pin-cpl-jlcpcb.csv`. Then:
+
+- **U1 (MDBT50Q-1MV2, LCSC C5118826)** is usually out of stock at LCSC. Buy it through JLCPCB's
+  Global Sourcing (it orders from DigiKey/Mouser into your parts library) or pre-order it to your
+  library before placing the PCBA order; consigning by post from abroad works too but adds customs
+  paperwork.
+- **J3 (FH12-32S-0.5SH(55), C597985)** had only 15 in stock when checked; pre-order it to your
+  library if stock is short.
+- **L1:** the design part (Taiyo Yuden NRH3010T470MN) has no LCSC stock; the BOM uses cjiang
+  FNR3010S470MT (C167729), same 3 x 3 x 1.0 mm body, 47 uH, 350 mA. Its land pattern is close to
+  the NR3010 one but check it against the datasheet, or pre-order the Taiyo Yuden part.
+- **C11-C16, C18-C24** use Samsung CL10B105KB8NQNC (C5199872); several resistors use the
+  UNI-ROYAL basic part with the same value and tolerance. The `Substitute` column lists every swap.
+- **Rotations:** every part is on the bottom and the CPL carries KiCad's rotations. JLCPCB's
+  preview often shows SOT-23 / SOT-23-5 / SOT-23-6 / SOT-523 parts, the WCSPs (U2, U4), the
+  USB-C (J1), the JST (J2), the FPC connector (J3), the switch (SW1) and the module (U1) turned
+  90 or 180 degrees from the footprint. Check each pin 1 in the preview against the footprint and
+  correct the rotation there; JLCPCB's engineers also review it.
+- Not placed: TP1-TP8 (bare pads), FID1-FID3, H1-H2.
+
+## Ordering at PCBWay
+
+Same Gerber zip and the same board settings (4 layers, 0.8 mm, ENIG, 1 oz / 0.5 oz, tented vias,
+green mask, no impedance control). Differences:
+
+- **BOM:** PCBWay does not use LCSC numbers. Upload `assembly/open-e-pin-bom.csv` (designators,
+  quantity, manufacturer, manufacturer part number, package); PCBWay sources the parts and quotes
+  them. Mark U1 as "customer supplied" only if you send the modules yourself.
+- **Pick-and-place:** upload `assembly/open-e-pin-pos.csv` as is (KiCad format, bottom side);
+  PCBWay accepts KiCad position files and checks rotations during their DFM review.
+- **Panel:** PCBWay assembles single boards down to small sizes, but still adds rails; you can
+  order single boards and let them panelize, or ask for a 2 x 1 panel with stamp holes as above.
+- **Assembly:** choose "Turnkey", "Bottom side", SMD only. Name the two 0.4 mm-pitch WCSPs (U2, U4)
+  and the 0.08 mm stencil in the notes and confirm them in PCBWay's DFM review.
+- **Price:** PCBWay's assembly is usually more per board than JLCPCB for a few boards, but it is
+  easier when parts are not in LCSC stock.
 
 ## Known DRC items (accepted)
 
