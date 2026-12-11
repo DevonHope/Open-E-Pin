@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")"
 PCB=../kicad/open-e-pin.kicad_pcb
 OUT=../fab
-rm -rf "$OUT/gerber" "$OUT/assembly"
+rm -rf "$OUT/gerber" "$OUT/assembly" "$OUT/jlcpcb"
 mkdir -p "$OUT/gerber" "$OUT/assembly"
 kicad-cli pcb export gerbers --output "$OUT/gerber/" \
   --layers F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts \
@@ -16,5 +16,6 @@ kicad-cli pcb export pos --output "$OUT/assembly/open-e-pin-pos.csv" --side back
   --units mm --use-drill-file-origin "$PCB" 2>/dev/null || \
 kicad-cli pcb export pos --output "$OUT/assembly/open-e-pin-pos.csv" --side back --format csv --units mm "$PCB"
 cp ../bom/open-e-pin-bom.csv "$OUT/assembly/"
+python3 gen_jlcpcb.py
 ( cd "$OUT/gerber" && rm -f ../open-e-pin-gerbers.zip && zip -q ../open-e-pin-gerbers.zip * )
 echo "wrote $OUT"

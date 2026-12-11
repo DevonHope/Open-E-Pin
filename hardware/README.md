@@ -19,12 +19,13 @@ Change the design there, then regenerate, so the schematic and board never drift
 | `kicad/OpenEPin.pretty` | Custom footprints for TI's YFP packages (BQ25101, TPS22916C), written by `scripts/gen_footprints.py` |
 | `case/` | Printed case, fit check and fastener list, see [case/README.md](case/README.md) |
 | `bom/open-e-pin-bom.csv` | Bill of materials: manufacturer part numbers for every part, plus the battery, display, case parts, fasteners, pin hardware and consumables |
-| `fab/` | Fabrication and assembly outputs (Gerber X2, drill, IPC-D-356 netlist, pick-and-place, fab notes), written by `scripts/gen_fab.sh` |
+| `fab/` | Fabrication and assembly outputs (Gerber X2, drill, pick-and-place, BOM, JLCPCB-format BOM and CPL, fab notes and board order settings), written by `scripts/gen_fab.sh` |
+| `ORDERING.md` | Everything to order for a first build: board and assembly, display, battery, case, fasteners, pin hardware, programming and test gear |
 | `docs/audit/` | v0.1 design and manufacturing audit, and the status of each finding |
 | `docs/schematic.pdf` | Schematic as a PDF |
 | `docs/placement-back.png`, `docs/placement.csv` | Part placement view and coordinates |
 | `docs/routing.png` | Back and front copper |
-| `scripts/` | `design.py` (parts and nets), `gen_footprints.py`, `gen_schematic.py`, `gen_board.py`, `route.py`, `gen_bom.py`, `export_envelope.py` (part sizes for the case) |
+| `scripts/` | `design.py` (parts and nets), `gen_footprints.py`, `gen_schematic.py`, `gen_board.py`, `route.py`, `gen_bom.py`, `gen_fab.sh` and `gen_jlcpcb.py` (fab outputs), `export_envelope.py` (part sizes for the case) |
 
 ## Regenerating
 
