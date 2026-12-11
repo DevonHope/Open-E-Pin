@@ -26,6 +26,24 @@ config EPIN_MIN_REFRESH_MV
 	  A refresh draws a burst of current from a 60 mAh cell. Below this
 	  voltage the pin refuses COMMIT and CLEAR with LOW_BATTERY.
 
+config EPIN_CUTOFF_MV
+	int "Battery voltage below which the pin shuts down, in mV"
+	default 3200
+	help
+	  Below this voltage, with no USB power, the pin goes straight back
+	  to System OFF without advertising, so the cell's own protection
+	  circuit is rarely reached. A button press still wakes it, measures
+	  and sleeps again. Plug in USB to charge.
+
+config EPIN_MIN_REFRESH_TEMP_C
+	int "Lowest temperature that still allows a panel refresh, in degrees C"
+	default 0
+	help
+	  The panel's operating range starts at 0 C. The panel's own sensor
+	  needs a bidirectional SDA line, so the nRF52840's die temperature
+	  is used instead; with the pin idle it tracks the ambient closely.
+	  Below this temperature COMMIT and CLEAR return TOO_COLD.
+
 config EPIN_EPD_BUSY_TIMEOUT_S
 	int "Longest wait for a panel refresh, in seconds"
 	default 120

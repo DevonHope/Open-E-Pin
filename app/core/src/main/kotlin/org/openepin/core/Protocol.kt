@@ -87,6 +87,7 @@ enum class Status(val code: Int) {
     LOW_BATTERY(7),
     PANEL_ERROR(8),
     UNKNOWN_OPCODE(9),
+    TOO_COLD(10),
     UNKNOWN(-1);
 
     companion object {
